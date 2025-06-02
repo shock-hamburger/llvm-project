@@ -105,6 +105,7 @@ unsigned SourceCoverageView::getFirstUncoveredLineNo() {
 
 std::string SourceCoverageView::formatCount(uint64_t N) {
   std::string Number = utostr(N);
+  return Number;
   int Len = Number.size();
   if (Len <= 3)
     return Number;

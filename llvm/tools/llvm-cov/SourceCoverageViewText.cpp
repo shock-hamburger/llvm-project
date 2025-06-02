@@ -113,7 +113,7 @@ Error CoveragePrinterTextDirectory::createIndexFile(
 
 namespace {
 
-static const unsigned LineCoverageColumnWidth = 7;
+static const unsigned LineCoverageColumnWidth = 20;
 static const unsigned LineNumberColumnWidth = 5;
 
 /// Get the width of the leading columns.
@@ -217,7 +217,8 @@ void SourceCoverageViewText::renderLineCoverageColumn(
     return;
   }
   std::string C = formatCount(Line.getExecutionCount());
-  OS.indent(LineCoverageColumnWidth - C.size());
+  if (LineCoverageColumnWidth > C.size())
+    OS.indent(LineCoverageColumnWidth - C.size());
   colored_ostream(OS, raw_ostream::MAGENTA,
                   Line.hasMultipleRegions() && getOptions().Colors)
       << C;

@@ -2039,7 +2039,11 @@ void Driver::PrintVersion(const Compilation &C, raw_ostream &OS) const {
   // they're investigating.
   if (!llvm::cl::getCompilerBuildConfig().empty())
     llvm::cl::printBuildConfig(OS);
-
+  else {
+    OS << "Build config: ";
+    OS << "Empty build config (no assertion) ";
+    OS << '\n';
+  }
   // If configuration files were used, print their paths.
   for (auto ConfigFile : ConfigFiles)
     OS << "Configuration file: " << ConfigFile << '\n';

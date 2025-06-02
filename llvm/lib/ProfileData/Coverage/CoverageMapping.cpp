@@ -772,7 +772,7 @@ public:
   /// \returns DecisionsAndBranches if DecisionRecord completed.
   ///     Or returns nullopt.
   std::optional<DecisionAndBranches>
-  processBranch(const CounterMappingRegion &Branch) {
+  processBranch(const CounterMappingRegion &Branch, StringRef FuncName) {
     // Seek each Decision and apply Region to it.
     for (auto DecisionIter = Decisions.begin(), DecisionEnd = Decisions.end();
          DecisionIter != DecisionEnd; ++DecisionIter)
@@ -789,7 +789,7 @@ public:
         return Result;
       }
 
-    llvm_unreachable("Branch not found in Decisions");
+    llvm_unreachable(FuncName.str().c_str());
   }
 };
 
@@ -886,7 +886,7 @@ Error CoverageMapping::loadFunctionRecord(
     if (Region.Kind != CounterMappingRegion::MCDCBranchRegion)
       continue;
 
-    auto Result = MCDCDecisions.processBranch(Region);
+    auto Result = MCDCDecisions.processBranch(Region, Record.FunctionName);
     if (!Result) // Any Decision doesn't complete.
       continue;
 

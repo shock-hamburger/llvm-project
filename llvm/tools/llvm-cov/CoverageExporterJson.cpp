@@ -104,7 +104,12 @@ json::Array renderBranch(const coverage::CountedRegion &Region) {
 json::Array gatherConditions(const coverage::MCDCRecord &Record) {
   json::Array Conditions;
   for (unsigned c = 0; c < Record.getNumConditions(); c++)
-    Conditions.push_back(Record.isConditionIndependencePairCovered(c));
+    if (Record.isCondFolded(c))
+      Conditions.push_back(2);
+    else if (Record.isConditionIndependencePairCovered(c))
+      Conditions.push_back(1);
+    else
+      Conditions.push_back(0);
   return Conditions;
 }
 

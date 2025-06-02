@@ -18,7 +18,7 @@ include(VersionFromVCS)
 # Handle strange terminals
 set(ENV{TERM} "dumb")
 
-function(append_info name revision repository)
+function(append_info name revision repository git_log)
   if(revision)
     file(APPEND "${HEADER_FILE}.tmp"
       "#define ${name}_REVISION \"${revision}\"\n")
@@ -32,6 +32,13 @@ function(append_info name revision repository)
   else()
     file(APPEND "${HEADER_FILE}.tmp"
       "#undef ${name}_REPOSITORY\n")
+  endif()
+  if(git_log)
+    file(APPEND "${HEADER_FILE}.tmp"
+      "#define ${name}_GIT_LOG \"${git_log}\"\n")
+  else()
+    file(APPEND "${HEADER_FILE}.tmp"
+      "#undef ${name}_GIT_LOG\n")
   endif()
 endfunction()
 
@@ -48,12 +55,12 @@ foreach(name IN LISTS NAMES)
     set(repository ${${name}_VC_REPOSITORY})
   elseif(DEFINED ${name}_SOURCE_DIR)
     if (${name}_SOURCE_DIR)
-      get_source_info("${${name}_SOURCE_DIR}" revision repository)
+      get_source_info("${${name}_SOURCE_DIR}" revision repository git_log)
     endif()
   else()
     message(FATAL_ERROR "${name}_SOURCE_DIR is not defined")
   endif()
-  append_info(${name} "${revision}" "${repository}")
+  append_info(${name} "${revision}" "${repository}" "${git_log}")
 endforeach()
 
 # Copy the file only if it has changed.

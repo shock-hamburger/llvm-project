@@ -3,7 +3,7 @@
 # existence of certain subdirectories under SOURCE_DIR (if provided as an
 # extra argument, otherwise uses CMAKE_CURRENT_SOURCE_DIR).
 
-function(get_source_info path revision repository)
+function(get_source_info path revision repository git_log)
   find_package(Git QUIET)
   if(GIT_FOUND)
     execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --git-dir
@@ -67,6 +67,20 @@ your token (see https://git-scm.com/docs/gitcredentials for alternatives).")
         set(${repository} ${git_output} PARENT_SCOPE)
       else()
         set(${repository} ${path} PARENT_SCOPE)
+      endif()
+
+      # Fetch the last 10 Git commit entries
+      execute_process(COMMAND ${GIT_EXECUTABLE} --no-pager log --pretty=%h\ \"%s\" -n 10
+        WORKING_DIRECTORY ${path}
+        RESULT_VARIABLE git_result
+        OUTPUT_VARIABLE git_output
+        ERROR_QUIET)
+      if(git_result EQUAL 0)
+        string(STRIP "${git_output}" git_output)
+        string(REPLACE "\\" "\\\\" git_output ${git_output})
+        string(REPLACE "\"" "\\\"" git_output ${git_output})
+        string(REPLACE "\n" "\\n" git_output ${git_output})
+        set(${git_log} "${git_output}" PARENT_SCOPE)
       endif()
     endif()
   else()

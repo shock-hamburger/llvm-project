@@ -2016,6 +2016,9 @@ void Driver::PrintVersion(const Compilation &C, raw_ostream &OS) const {
     // know what the client would like to do.
     OS << getClangFullVersion() << '\n';
   }
+
+  OS << getClangGitLog() << '\n';
+
   const ToolChain &TC = C.getDefaultToolChain();
   OS << "Target: " << TC.getTripleString() << '\n';
 

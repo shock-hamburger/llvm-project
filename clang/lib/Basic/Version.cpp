@@ -110,6 +110,13 @@ std::string getClangToolFullVersion(StringRef ToolName) {
   return buf;
 }
 
+std::string getClangGitLog() {
+  std::string buf;
+  llvm::raw_string_ostream OS(buf);
+  OS << "\n" << CLANG_GIT_LOG << "\n";
+  return buf;
+}
+
 std::string getClangFullCPPVersion() {
   // The version string we report in __VERSION__ is just a compacted version of
   // the one we report on the command line.

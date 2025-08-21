@@ -21,6 +21,7 @@
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/MD5.h"
+#include "llvm/Support/Path.h"
 #include <optional>
 
 namespace llvm {
@@ -38,8 +39,21 @@ using namespace CodeGen;
 void CodeGenPGO::setFuncName(StringRef Name,
                              llvm::GlobalValue::LinkageTypes Linkage) {
   llvm::IndexedInstrProfReader *PGOReader = CGM.getPGOReader();
+  std::string PGOFuncNameKey;
+  if (llvm::GlobalValue::isLocalLinkage(Linkage)) {
+    PGOFuncNameKey = CGM.getCodeGenOpts().MainFileName;
+  } else {
+    llvm::MD5 Hasher;
+    for (const auto &Arg : CGM.getCodeGenOpts().CommandLineArgs)
+      Hasher.update(Arg);
+    llvm::MD5::MD5Result Result;
+    Hasher.final(Result);
+    llvm::SmallString<32> Str;
+    llvm::MD5::stringifyResult(Result, Str);
+    PGOFuncNameKey = std::string(Str.str());
+  }
   FuncName = llvm::getPGOFuncName(
-      Name, Linkage, CGM.getCodeGenOpts().MainFileName,
+      Name, Linkage, PGOFuncNameKey,
       PGOReader ? PGOReader->getVersion() : llvm::IndexedInstrProf::Version);
 
   // If we're generating a profile, create a variable for the name.
